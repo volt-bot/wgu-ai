@@ -18,6 +18,10 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from pathlib import Path
+
+CSV_PATH = Path(__file__).resolve().parent / "resources" / "WA_Fn-UseC_-HR-Employee-Attrition.csv"
+
 SEED = 42
 DROP_COLS = ["EmployeeCount", "EmployeeNumber", "Over18", "StandardHours"]
 
@@ -80,7 +84,7 @@ def main():
     parser = argparse.ArgumentParser(description="Employee Attrition Classifier")
     parser.add_argument(
         "--csv",
-        default="recources\WA_Fn-UseC_-HR-Employee-Attrition.csv",
+        default=str(CSV_PATH),
         help="Path to CSV",
     )
     args = parser.parse_args()
