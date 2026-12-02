@@ -66,7 +66,7 @@ def evaluate_model(name: str, model: Pipeline, X_train, y_train, X_test, y_test)
     probs = model.predict_proba(X_test)[:, 1]
     preds = (probs >= 0.5).astype(int)
 
-    print(f"\n=== {name} ===")
+    print(f"\n {name} ")
     print(f"5-Fold CV F1 (train): {cv_f1.mean():.4f} (+/- {cv_f1.std():.4f})")
     print(f"Accuracy:  {accuracy_score(y_test, preds):.4f}")
     print(f"Precision: {precision_score(y_test, preds, zero_division=0):.4f}")
@@ -131,11 +131,11 @@ def main():
         print(f"{rank:2d}. {feature_names[idx]}: {importances[idx]:.4f}")
 
     # sample calibrated risk scores for first 10 test employees
-    print("\n=== Sample Test Risk Scores (First 10 Records) ===")
+    print("\nSample Test Risk Scores (First 10 Records)")
     for i in range(min(10, len(rf_probs))):
         actual = "Yes" if y_test.iloc[i] == 1 else "No"
         pred = "Yes" if rf_probs[i] >= 0.5 else "No"
-        print(f"Row {i:2d} | Risk Prob: {rf_probs[i]:.3f} | Pred: {pred:3s} | Actual: {actual:3s}")
+        print(f"Row {i:2d}  Risk Prob: {rf_probs[i]:.3f}  Pred: {pred:3s}  Actual: {actual:3s}")
 
 
 if __name__ == "__main__":
