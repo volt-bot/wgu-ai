@@ -80,7 +80,7 @@ def main():
     parser = argparse.ArgumentParser(description="Employee Attrition Classifier")
     parser.add_argument(
         "--csv",
-        default="WA_Fn-UseC_-HR-Employee-Attrition.csv",
+        default="recources\WA_Fn-UseC_-HR-Employee-Attrition.csv",
         help="Path to CSV",
     )
     args = parser.parse_args()
@@ -117,7 +117,7 @@ def main():
     evaluate_model("Logistic Regression (Benchmark)", lr_pipe, X_train, y_train, X_test, y_test)
     rf_probs = evaluate_model("Random Forest Classifier", rf_pipe, X_train, y_train, X_test, y_test)
 
-    # Top 15 feature importances from Random Forest
+    # top 15 feature importances from random forest
     feature_names = rf_pipe.named_steps["prep"].get_feature_names_out()
     importances = rf_pipe.named_steps["clf"].feature_importances_
     top_idx = np.argsort(importances)[::-1][:15]
@@ -126,7 +126,7 @@ def main():
     for rank, idx in enumerate(top_idx, start=1):
         print(f"{rank:2d}. {feature_names[idx]}: {importances[idx]:.4f}")
 
-    # Sample calibrated risk scores for first 10 test employees
+    # sample calibrated risk scores for first 10 test employees
     print("\n=== Sample Test Risk Scores (First 10 Records) ===")
     for i in range(min(10, len(rf_probs))):
         actual = "Yes" if y_test.iloc[i] == 1 else "No"
