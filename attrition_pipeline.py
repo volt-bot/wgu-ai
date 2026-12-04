@@ -1,11 +1,12 @@
-# attrition_pipeline.py
 import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -44,3 +45,58 @@ def load_and_prepare(csv_path: str):
         ]
     )
     return X, y, preprocessor
+
+
+def train_and_cv(name: str, model: Pipeline, X_train, y_train):
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+    cv_f1 = cross_val_score(model, X_train, y_train, cv=cv, scoring="f1")
+    model.fit(X_train, y_train)
+    print(f"\n {name} ")
+    print(f"5-Fold CV F1 (train): {cv_f1.mean():.4f} (+/- {cv_f1.std():.4f})")
+    return model
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Employee Attrition Classifier")
+    parser.add_argument(
+        "--csv",
+        default=str(CSV_PATH),
+        help="Path to CSV",
+    )
+    args = parser.parse_args()
+
+    X, y, preprocessor = load_and_prepare(args.csv)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, stratify=y, random_state=SEED
+    )
+
+    lr_pipe = Pipeline(
+        steps=[
+            ("prep", preprocessor),
+            ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=SEED)),
+        ]
+    )
+
+    rf_pipe = Pipeline(
+        steps=[
+            ("prep", preprocessor),
+            (
+                "clf",
+                RandomForestClassifier(
+                    n_estimators=300,
+                    max_depth=8,
+                    min_samples_leaf=5,
+                    class_weight="balanced",
+                    n_jobs=-1,
+                    random_state=SEED,
+                ),
+            ),
+        ]
+    )
+
+    train_and_cv("Logistic Regression (Benchmark)", lr_pipe, X_train, y_train)
+    train_and_cv("Random Forest Classifier", rf_pipe, X_train, y_train)
+
+
+if __name__ == "__main__":
+    main()
